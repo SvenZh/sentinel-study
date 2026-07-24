@@ -77,6 +77,70 @@ public class NacosConfig {
     }
 
     @Bean
+    public Converter<List<com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.AuthorityRuleEntity>, String> authorityRuleEntityEncoder() {
+        return entities -> {
+            if (entities == null) {
+                return "[]";
+            }
+            List<com.alibaba.csp.sentinel.slots.block.authority.AuthorityRule> rules = entities.stream()
+                    .map(com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.AuthorityRuleEntity::getRule)
+                    .collect(Collectors.toList());
+            return JSON.toJSONString(rules);
+        };
+    }
+
+    @Bean
+    public Converter<String, List<com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.AuthorityRuleEntity>> authorityRuleEntityDecoder() {
+        return s -> {
+            List<com.alibaba.csp.sentinel.slots.block.authority.AuthorityRule> rules = JSON.parseArray(s, com.alibaba.csp.sentinel.slots.block.authority.AuthorityRule.class);
+            if (rules == null) {
+                return new java.util.ArrayList<>();
+            }
+            return rules.stream().map(rule -> {
+                com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.AuthorityRuleEntity entity = new com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.AuthorityRuleEntity();
+                entity.setRule(rule);
+                return entity;
+            }).collect(Collectors.toList());
+        };
+    }
+
+    @Bean
+    public Converter<List<com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.SystemRuleEntity>, String> systemRuleEntityEncoder() {
+        return entities -> {
+            if (entities == null) {
+                return "[]";
+            }
+            List<com.alibaba.csp.sentinel.slots.system.SystemRule> rules = entities.stream()
+                    .map(com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.SystemRuleEntity::toRule)
+                    .collect(Collectors.toList());
+            return JSON.toJSONString(rules);
+        };
+    }
+
+    @Bean
+    public Converter<String, List<com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.SystemRuleEntity>> systemRuleEntityDecoder() {
+        return s -> {
+            List<com.alibaba.csp.sentinel.slots.system.SystemRule> rules = JSON.parseArray(s, com.alibaba.csp.sentinel.slots.system.SystemRule.class);
+            if (rules == null) {
+                return new java.util.ArrayList<>();
+            }
+            return rules.stream().map(rule -> {
+                return com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.SystemRuleEntity.fromSystemRule(null, null, null, rule);
+            }).collect(Collectors.toList());
+        };
+    }
+
+    @Bean
+    public Converter<List<com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.DegradeRuleEntity>, String> degradeRuleEntityEncoder() {
+        return JSON::toJSONString;
+    }
+
+    @Bean
+    public Converter<String, List<com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.DegradeRuleEntity>> degradeRuleEntityDecoder() {
+        return s -> JSON.parseArray(s, com.alibaba.csp.sentinel.dashboard.datasource.entity.rule.DegradeRuleEntity.class);
+    }
+
+    @Bean
     public ConfigService nacosConfigService(NacosPropertiesConfiguration nacosPropertiesConfiguration) throws Exception {
         Properties properties = new Properties();
         properties.put(PropertyKeyConst.SERVER_ADDR, nacosPropertiesConfiguration.getServerAddr());
